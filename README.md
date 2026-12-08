@@ -20,7 +20,7 @@
   <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
   <img alt="Codex compatible" src="https://img.shields.io/badge/Codex-compatible-10a37f?style=flat-square">
-  <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
+  <a href="https://github.com/siliconhiker/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/siliconhiker/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
 </p>
 
@@ -72,20 +72,20 @@ koubo-autocut 在**词**上做决定：
 
 ```bash
 # Claude Code
-npx skills add BeenLi/koubo-autocut -a claude-code
+npx skills add siliconhiker/koubo-autocut -a claude-code
 
 # Codex（装到当前项目的 .agents/skills/；加 -g 装到全局）
-npx skills add BeenLi/koubo-autocut -a codex
+npx skills add siliconhiker/koubo-autocut -a codex
 
 # 其他 agent（Cursor、Gemini CLI …）：-a 换成对应的名字
 
 # 想自己改代码：克隆后把 skills/koubo-autocut 软链到你的 agent 的 skills 目录
-git clone https://github.com/BeenLi/koubo-autocut.git
+git clone https://github.com/siliconhiker/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut   # Claude Code
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.agents/skills/koubo-autocut   # Codex
 ```
 
-仓库里的 `.claude-plugin/marketplace.json` 是 Claude Code 插件市场专用的：Claude Code 用户也可以 `/plugin marketplace add BeenLi/koubo-autocut`，再 `/plugin install koubo-autocut@koubo-autocut`。Codex 没有这条装法，用上面的 `npx skills add … -a codex`。
+仓库里的 `.claude-plugin/marketplace.json` 是 Claude Code 插件市场专用的：Claude Code 用户也可以 `/plugin marketplace add siliconhiker/koubo-autocut`，再 `/plugin install koubo-autocut@koubo-autocut`。Codex 没有这条装法，用上面的 `npx skills add … -a codex`。
 
 这个 skill 不依赖某一家的模型：`SKILL.md` 是通用的 Agent Skills 格式，脚本是普通的 Python 加 ffmpeg，语音识别在本地。
 剪哪些词、中文怎么译由 agent 背后的模型判断，所以换一个模型，剪法和译文会有差别。
@@ -158,7 +158,7 @@ uv run --script $S/render.py --work _koubo --out 成片.mp4
 
 ## 相关项目
 
-[jianying-autocut](https://github.com/BeenLi/jianying-autocut)：把一整个文件夹的旅行 / vlog 素材按故事剪成剪映草稿。它管「从一堆素材里讲一个故事」，koubo-autocut 管「把一条对镜头讲话的视频剪干净」。
+[jianying-autocut](https://github.com/siliconhiker/jianying-autocut)：把一整个文件夹的旅行 / vlog 素材按故事剪成剪映草稿。它管「从一堆素材里讲一个故事」，koubo-autocut 管「把一条对镜头讲话的视频剪干净」。
 
 ## 许可
 
