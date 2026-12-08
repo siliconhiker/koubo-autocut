@@ -20,7 +20,7 @@
   <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
   <img alt="Codex compatible" src="https://img.shields.io/badge/Codex-compatible-10a37f?style=flat-square">
-  <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
+  <a href="https://github.com/siliconhiker/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/siliconhiker/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
 </p>
 
@@ -73,20 +73,20 @@ Requires [uv](https://docs.astral.sh/uv/) and an ffmpeg build with libass (macOS
 
 ```bash
 # Claude Code
-npx skills add BeenLi/koubo-autocut -a claude-code
+npx skills add siliconhiker/koubo-autocut -a claude-code
 
 # Codex (into .agents/skills/ in the current project; add -g for global)
-npx skills add BeenLi/koubo-autocut -a codex
+npx skills add siliconhiker/koubo-autocut -a codex
 
 # Other agents (Cursor, Gemini CLI, …): pass their name to -a
 
 # To hack on it: clone, then symlink skills/koubo-autocut into your agent's skills directory
-git clone https://github.com/BeenLi/koubo-autocut.git
+git clone https://github.com/siliconhiker/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut   # Claude Code
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.agents/skills/koubo-autocut   # Codex
 ```
 
-`.claude-plugin/marketplace.json` is for the Claude Code plugin marketplace only: Claude Code users can also run `/plugin marketplace add BeenLi/koubo-autocut`, then `/plugin install koubo-autocut@koubo-autocut`. Codex has no equivalent; use `npx skills add … -a codex` above.
+`.claude-plugin/marketplace.json` is for the Claude Code plugin marketplace only: Claude Code users can also run `/plugin marketplace add siliconhiker/koubo-autocut`, then `/plugin install koubo-autocut@koubo-autocut`. Codex has no equivalent; use `npx skills add … -a codex` above.
 
 Nothing here depends on one vendor's model: `SKILL.md` is the common Agent Skills format, the scripts are plain Python plus ffmpeg, and speech recognition runs locally.
 Which words to cut and how the Chinese reads are the judgment of the model behind your agent, so results vary by model.
@@ -159,7 +159,7 @@ The reasons behind the design are in [`references/pitfalls.md`](skills/koubo-aut
 
 ## Related
 
-[jianying-autocut](https://github.com/BeenLi/jianying-autocut) turns a whole folder of travel / vlog footage into a story-driven JianYing draft. That one tells a story from many clips; this one cleans up a single take.
+[jianying-autocut](https://github.com/siliconhiker/jianying-autocut) turns a whole folder of travel / vlog footage into a story-driven JianYing draft. That one tells a story from many clips; this one cleans up a single take.
 
 ## License
 

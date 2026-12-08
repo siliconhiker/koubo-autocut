@@ -1,7 +1,7 @@
 {
   "name": "koubo-autocut",
   "owner": {
-    "name": "BeenLi"
+    "name": "siliconhiker"
   },
   "metadata": {
     "description": "Agent skill (installed here as a Claude Code plugin) that cleans up an English talking-to-camera video: cuts pauses, fillers and false starts, adds soft background music and burned-in English + Chinese subtitles."
