@@ -24,6 +24,23 @@ from common import load, need, save
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
 
 
+def sum_expr(terms, group=64):
+    """把若干项写成 ffmpeg 表达式里的「或」（相加）。
+    ffmpeg 解析 a+b+c+… 时每个 + 多一层递归，实测超过 100 项就报 Cannot allocate memory；
+    长讲座剪成几百段、或一句一推近时会撞上。64 项以内照旧平铺；更多时每 64 项一组，
+    组与组之间按平衡二叉树相加，深度只有 log2(组数)，几千项也能解析。"""
+    if len(terms) <= group:
+        return "+".join(terms)
+    parts = ["(" + "+".join(terms[i:i + group]) + ")" for i in range(0, len(terms), group)]
+
+    def tree(p):
+        if len(p) == 1:
+            return p[0]
+        m = len(p) // 2
+        return f"({tree(p[:m])}+{tree(p[m:])})"
+    return tree(parts)
+
+
 def chunks_of(fr, fps, span):
     """把片段分组，每组在原片上的跨度不超过 span 秒（0 = 不分）。"""
     if not span:
@@ -41,12 +58,12 @@ def filtergraph(plan, ks, out_offset, subs="subs.ass", fontsdir=None):
     """一块的滤镜链。ks 是这一块包含的片段下标，out_offset 是这一块在成片里的起始秒。"""
     fr, fps, w, h = plan["segments"], plan["fps"], plan["width"], plan["height"]
     base = fr[ks[0]][0]
-    sel = "+".join(f"between(n,{fr[k][0] - base},{fr[k][1] - base - 1})" for k in ks)
+    sel = sum_expr([f"between(n,{fr[k][0] - base},{fr[k][1] - base - 1})" for k in ks])
     # setpts 加上偏移，让字幕滤镜和推近开关看到的是成片时间
     f = f"[0:v]fps={fps},select='{sel}',setpts='(N/{fps}+{out_offset:.5f})/TB'"
     zoom, spans = plan.get("zoom", 1), plan.get("zoom_in", [])
     if zoom > 1 and spans:
-        en = "+".join(f"between(t,{a:.3f},{b - 0.001:.3f})" for a, b in spans)
+        en = sum_expr([f"between(t,{a:.3f},{b - 0.001:.3f})" for a, b in spans])
         zw, zh = int(w * zoom / 2) * 2, int(h * zoom / 2) * 2
         f += (f",split[p][q];[p]scale={w}:{h}:flags=lanczos[p1];"
               f"[q]scale={zw}:{zh}:flags=lanczos,crop={w}:{h}:{(zw - w) // 2}:{int((zh - h) * plan.get('zoom_y', 0.42))}[q1];"

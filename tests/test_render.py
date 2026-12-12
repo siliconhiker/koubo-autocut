@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from render import chunks_of, commands, filtergraph, join_args
+from render import chunks_of, commands, filtergraph, join_args, sum_expr
 
 PLAN = {"src": "/v/a b.mov", "fps": 30, "width": 1080, "height": 1920, "zoom": 1.05, "zoom_y": 0.42,
         "segments": [[30, 60], [90, 150], [3000, 3060]], "zoom_in": [[1.0, 3.0]], "out_seconds": 5.0}
@@ -45,6 +45,27 @@ def test_commands_seek_to_each_chunk():
     assert "-filter_complex_script" not in args
     assert join_args(2, "mix.m4a", "/o/x.mp4")[-1] == "/o/x.mp4"
     assert "-shortest" not in join_args(2, "mix.m4a", "/o/x.mp4")          # 会丢最后一帧
+
+
+def test_sum_expr_flat_when_short_tree_when_long():
+    terms = [f"x{i}" for i in range(300)]
+    assert sum_expr(terms[:64]) == "+".join(terms[:64])                     # 短的照旧平铺，滤镜文本不变
+    long = sum_expr(terms)
+    assert [t for t in long.replace("(", "").replace(")", "").split("+")] == terms   # 项不丢、顺序不变
+    depth = max(long[:i].count("(") - long[:i].count(")") for i in range(len(long)))
+    assert depth <= 5                                                        # 300 项 → 5 组，树深 ≤ log2(5)+1
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="需要 ffmpeg")
+def test_long_select_expression_parses_and_keeps_every_frame():
+    """ffmpeg 解析平铺的 a+b+… 超过 100 项就失败；剪成几百段的长讲座要能一次渲染完。"""
+    n = 300
+    plan = dict(PLAN, zoom=1, fps=25, segments=[[i * 3, i * 3 + 2] for i in range(n)])
+    fg = filtergraph(plan, list(range(n)), 0.0).replace(",subtitles=subs.ass", "")
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=s=64x36:r=25:d={n * 3 / 25 + 1}",
+                        "-filter_complex", fg, "-map", "[v]", "-f", "framecrc", "-"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-300:]
+    assert sum(1 for ln in r.stdout.splitlines() if ln and not ln.startswith("#")) == 2 * n
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="需要 ffmpeg")

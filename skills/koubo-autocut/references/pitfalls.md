@@ -40,6 +40,9 @@
 ## 环境
 
 - **新版 ffmpeg（实测 9.0）删掉了 `-filter_complex_script`**，而替代它的 `-/filter_complex` 旧版本不认。所以滤镜文本直接作为 `-filter_complex` 的参数传进去，新旧版本都能跑。
+- **ffmpeg 表达式里平铺的 `a+b+c+…` 超过 100 项就解析失败**，报的是 `Error initializing filters … Cannot allocate memory`（退出码 244），看不出和表达式有关。
+  每个 `+` 多一层递归，限制的是深度不是长度。34 分钟的讲座剪成 270 段时 `select='between(n,…)+…'` 撞上过；一句一推近的 `overlay=enable=` 也会。
+  所以 `render.py` 用 `sum_expr()` 拼：64 项以内照旧平铺，更多时每 64 项一组、组之间按平衡二叉树相加，几千项也能一次渲染完，不需要靠 `--chunk-span` 绕开。
 
 - 语音识别模型放在 GitHub release 上而不是 Hugging Face，是因为有些环境只能访问 GitHub。
 - 在有单次运行时限的远程 shell 里（比如每条命令最多 3 分钟），用 `render.py --emit --chunk-span 90` 生成脚本逐块跑；后台进程在那种环境里会被杀掉。
